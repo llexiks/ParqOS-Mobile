@@ -1,0 +1,16 @@
+{
+  "gitSyncId": "6b28c3592b084a7edba8e16c_c90b61eb-69fe-47ec-a671-f9fb02aa2367",
+  "id": "Login_SessionActions",
+  "unpublishedCollection": {
+    "name": "SessionActions",
+    "pageId": "Login",
+    "pluginId": "js-plugin",
+    "pluginType": "JS",
+    "variables": [
+      {
+        "name": "busy",
+        "value": "false"
+      }
+    ]
+  }
+}

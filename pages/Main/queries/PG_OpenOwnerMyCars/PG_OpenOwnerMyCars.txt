@@ -1,0 +1,1 @@
+SELECT parkpulse_auth.owner_open_my_cars({{ appsmith.store.authSession?.token || '' }}::text) AS result;

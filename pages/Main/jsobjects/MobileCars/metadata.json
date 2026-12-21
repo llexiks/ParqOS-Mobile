@@ -1,0 +1,32 @@
+{
+  "gitSyncId": "6b28c3592b084a7edba8e16c_4ebc9786-f087-4a92-af0a-462d2377b4f1",
+  "id": "Main_MobileCars",
+  "unpublishedCollection": {
+    "name": "MobileCars",
+    "pageId": "Main",
+    "pluginId": "js-plugin",
+    "pluginType": "JS",
+    "variables": [
+      {
+        "name": "cars",
+        "value": "[]"
+      },
+      {
+        "name": "card",
+        "value": "null"
+      },
+      {
+        "name": "status",
+        "value": "\"loading\""
+      },
+      {
+        "name": "cardStatus",
+        "value": "\"idle\""
+      },
+      {
+        "name": "selectionVersion",
+        "value": "0"
+      }
+    ]
+  }
+}

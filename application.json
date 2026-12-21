@@ -7,11 +7,13 @@
     "appPositioning": {
       "type": "FIXED"
     },
-    "navigationSetting": {},
+    "navigationSetting": {
+      "showNavbar": false
+    },
     "themeSetting": {
       "appMaxWidth": "LARGE",
-      "density": 1.0,
-      "sizing": 1.0
+      "density": 1,
+      "sizing": 1
     }
   },
   "applicationVersion": 2,
@@ -22,11 +24,11 @@
   "pages": [
     {
       "id": "Main",
-      "isDefault": true
+      "isDefault": false
     },
     {
       "id": "Login",
-      "isDefault": false
+      "isDefault": true
     }
   ],
   "unpublishedAppLayout": {
@@ -36,11 +38,13 @@
     "appPositioning": {
       "type": "FIXED"
     },
-    "navigationSetting": {},
+    "navigationSetting": {
+      "showNavbar": false
+    },
     "themeSetting": {
       "appMaxWidth": "LARGE",
-      "density": 1.0,
-      "sizing": 1.0
+      "density": 1,
+      "sizing": 1
     }
   }
 }

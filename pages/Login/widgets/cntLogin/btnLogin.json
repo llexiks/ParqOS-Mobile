@@ -1,0 +1,63 @@
+{
+  "animateLoading": "{{ SessionActions.busy }}",
+  "borderRadius": "8px",
+  "bottomRow": 34,
+  "boxShadow": "none",
+  "buttonColor": "#4F46E5",
+  "buttonVariant": "PRIMARY",
+  "disabledWhenInvalid": false,
+  "dynamicBindingPathList": [
+    {
+      "key": "isDisabled"
+    },
+    {
+      "key": "animateLoading"
+    }
+  ],
+  "dynamicPropertyPathList": [
+    {
+      "key": "onClick"
+    },
+    {
+      "key": "isDisabled"
+    },
+    {
+      "key": "animateLoading"
+    }
+  ],
+  "dynamicTriggerPathList": [
+    {
+      "key": "onClick"
+    }
+  ],
+  "isDefaultClickDisabled": true,
+  "isDisabled": "{{ SessionActions.busy }}",
+  "isLoading": false,
+  "isVisible": true,
+  "key": "mobenter01",
+  "leftColumn": 4,
+  "minWidth": 0,
+  "mobileBottomRow": 34,
+  "mobileLeftColumn": 4,
+  "mobileRightColumn": 60,
+  "mobileTopRow": 30,
+  "needsErrorInfo": false,
+  "onClick": "{{ SessionActions.login() }}",
+  "originalBottomRow": 34,
+  "originalTopRow": 30,
+  "parentColumnSpace": 5.859375,
+  "parentId": "logmcanvas",
+  "parentRowSpace": 10,
+  "placement": "CENTER",
+  "recaptchaType": "V3",
+  "renderMode": "CANVAS",
+  "resetFormOnClick": false,
+  "responsiveBehavior": "hug",
+  "rightColumn": 60,
+  "text": "Войти",
+  "topRow": 30,
+  "type": "BUTTON_WIDGET",
+  "version": 1,
+  "widgetId": "mobenter01",
+  "widgetName": "btnLogin"
+}
