@@ -65,5 +65,5 @@
   },
   "onLogout": "{{ SessionActions.logout() }}",
   "onRefresh": "{{ SessionActions.refresh() }}",
-  "onTelegram": "{{ navigateTo('https://t.me/TaxiManager_Bot', {}, 'NEW_WINDOW') }}"
+  "onTelegram": "{{ navigateTo('https://t.me/taximanag_bot', {}, 'NEW_WINDOW') }}"
 }
