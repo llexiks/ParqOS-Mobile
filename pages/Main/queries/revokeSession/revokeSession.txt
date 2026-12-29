@@ -1,1 +1,0 @@
-SELECT parkpulse_auth.logout({{ appsmith.store.authSession?.token || '' }}) AS session;

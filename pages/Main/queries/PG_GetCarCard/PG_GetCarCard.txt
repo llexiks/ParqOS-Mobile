@@ -1,6 +1,0 @@
-SELECT * FROM parkpulse_auth.my_cars_car_card(
-  {{ appsmith.store.myCarsAuthSession?.token || '' }}::text,
-  {{ Number(this.params.carId) }}::bigint,
-  {{ moment().year() }}::integer,
-  {{ moment().month() + 1 }}::integer
-);

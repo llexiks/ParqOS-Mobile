@@ -4,7 +4,7 @@
   "borderColor": "#CBD5E1",
   "borderRadius": "16px",
   "borderWidth": "1",
-  "bottomRow": 43,
+  "bottomRow": 53,
   "boxShadow": "0 10px 24px -8px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.06)",
   "children": [
     {
@@ -14,8 +14,10 @@
       "detachFromLayout": true,
       "isLoading": false,
       "isVisible": true,
+      "key": "logmcanvas",
       "leftColumn": 0,
       "minHeight": 390,
+      "mobileBottomRow": 550,
       "parentColumnSpace": 1,
       "parentId": "logmobile1",
       "parentRowSpace": 1,
@@ -31,9 +33,7 @@
       "type": "CANVAS_WIDGET",
       "version": 1,
       "widgetId": "logmcanvas",
-      "widgetName": "CanvasLogin",
-      "mobileBottomRow": 550,
-      "key": "logmcanvas"
+      "widgetName": "CanvasLogin"
     }
   ],
   "containerStyle": "card",
@@ -53,6 +53,10 @@
   "maxDynamicHeight": 9000,
   "minDynamicHeight": 10,
   "minWidth": 0,
+  "mobileBottomRow": 43,
+  "mobileLeftColumn": 2,
+  "mobileRightColumn": 62,
+  "mobileTopRow": 4,
   "needsErrorInfo": false,
   "onCanvasUI": {
     "disableParentSelection": false,
@@ -80,13 +84,9 @@
     "Layout"
   ],
   "thumbnailSVG": "/static/media/thumbnail.6cb355b93146b5347bbb048a568ed446.svg",
-  "topRow": 4,
+  "topRow": 14,
   "type": "CONTAINER_WIDGET",
   "version": 1,
   "widgetId": "logmobile1",
-  "widgetName": "cntLogin",
-  "mobileTopRow": 4,
-  "mobileBottomRow": 43,
-  "mobileLeftColumn": 2,
-  "mobileRightColumn": 62
+  "widgetName": "cntLogin"
 }

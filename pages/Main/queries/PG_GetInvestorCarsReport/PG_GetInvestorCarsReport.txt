@@ -1,4 +1,0 @@
-SELECT report.*,
-  parkpulse_auth.my_car_fleet_name({{ appsmith.store.myCarsAuthSession?.token || '' }}::text, report.id) AS "myCarTransfer"
-FROM parkpulse_auth.investor_cars_finance_period({{ appsmith.store.myCarsAuthSession?.token || '' }}, NULL::integer, {{ moment().year() }}, {{ moment().month() + 1 }}) AS report
-ORDER BY report.car_name;
