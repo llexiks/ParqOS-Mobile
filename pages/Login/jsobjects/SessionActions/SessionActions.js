@@ -13,7 +13,7 @@ export default {
         ? 'Main' : null;
     }
     if (!(Number(auth.fleetId) > 0)) return null;
-    return auth.role === 'owner' ? 'Main' : null;
+    return ['owner', 'manager'].includes(auth.role) ? 'Fleet' : null;
   },
 
   async accept(result, token) {
@@ -59,7 +59,7 @@ export default {
       await clearStore();
       const result = this.payload(await checkUserPassword.run());
       if (result?.ok === true && !this.route(result.auth)) {
-        showAlert('Мобильный кабинет доступен инвестору и владельцу с личным портфелем.', 'warning');
+        showAlert('Мобильный кабинет доступен владельцу парка, менеджеру и инвестору.', 'warning');
         return false;
       }
       if (!(await this.accept(result, result?.token))) {
