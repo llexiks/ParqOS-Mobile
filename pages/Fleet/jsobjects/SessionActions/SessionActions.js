@@ -9,8 +9,7 @@ export default {
 
   route(auth) {
     if (!auth) return null;
-    if (!(Number(auth.fleetId) > 0)) return null;
-    return ['owner', 'manager'].includes(auth.role) ? 'Fleet' : null;
+    return Number(auth.fleetId) > 0 && ['owner', 'manager'].includes(auth.role) ? 'Fleet' : null;
   },
 
   async open() {
