@@ -42,6 +42,7 @@ export default {
   async login() {
     if (this.busy) return false;
     this.busy = true;
+    let destination;
     try {
       if (!inpLogin.text || !inpPassword.text) {
         showAlert('Введите логин и пароль', 'error');
@@ -63,9 +64,7 @@ export default {
           ? 'Слишком много попыток. Попробуйте позже.' : 'Неверный логин или пароль', 'error');
         return false;
       }
-      showAlert('Вход выполнен', 'success');
-      await navigateTo(this.route(result.auth), {}, 'SAME_WINDOW');
-      return true;
+      destination = this.route(result.auth);
     } catch (e) {
       showAlert('Не удалось выполнить вход. Повторите попытку.', 'error');
       return false;
@@ -73,6 +72,8 @@ export default {
       await Promise.allSettled([resetWidget('inpPassword', true), checkUserPassword.clear()]);
       this.busy = false;
     }
+    showAlert('Вход выполнен', 'success');
+    return navigateTo(destination, {}, 'SAME_WINDOW');
   },
 
   async logout() {
@@ -86,12 +87,11 @@ export default {
       await clearStore();
       await getCurrentSession.clear();
       await revokeSession.clear();
-      await navigateTo('Login', {}, 'SAME_WINDOW');
-      return true;
     } catch (e) {
       // Не объявляем серверный logout успешным, если запрос отзыва не подтверждён.
       showAlert('Не удалось завершить выход. Повторите попытку.', 'error');
       return false;
     } finally { this.busy = false; }
+    return navigateTo('Login', {}, 'SAME_WINDOW');
   }
 };

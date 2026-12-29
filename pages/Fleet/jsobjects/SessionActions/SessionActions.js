@@ -33,8 +33,7 @@ export default {
         showAlert('Не удалось проверить сессию. Повторите вход.', 'error');
       }
     }
-    await navigateTo('Login', {}, 'SAME_WINDOW');
-    return false;
+    return navigateTo('Login', {}, 'SAME_WINDOW');
   },
 
   async logout() {
@@ -49,12 +48,11 @@ export default {
       await clearStore();
       await getCurrentSession.clear();
       await revokeSession.clear();
-      await navigateTo('Login', {}, 'SAME_WINDOW');
-      return true;
     } catch (e) {
       // Не объявляем серверный logout успешным, если запрос отзыва не подтверждён.
       showAlert('Не удалось завершить выход. Повторите попытку.', 'error');
       return false;
     } finally { this.busy = false; }
+    return navigateTo('Login', {}, 'SAME_WINDOW');
   }
 };
