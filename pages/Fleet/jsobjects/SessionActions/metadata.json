@@ -1,0 +1,20 @@
+{
+  "gitSyncId": "6b28c3592b084a7edba8e16c_3c7b8833-dfa1-4c85-9b29-15e281ef69dd",
+  "id": "Fleet_SessionActions",
+  "unpublishedCollection": {
+    "name": "SessionActions",
+    "pageId": "Fleet",
+    "pluginId": "js-plugin",
+    "pluginType": "JS",
+    "variables": [
+      {
+        "name": "busy",
+        "value": "false"
+      },
+      {
+        "name": "role",
+        "value": "null"
+      }
+    ]
+  }
+}

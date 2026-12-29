@@ -7,11 +7,7 @@ export default {
   },
 
   route(auth) {
-    if (!auth || !['owner', 'manager', 'accountant', 'mechanic', 'investor'].includes(auth.role)) return null;
-    if (auth.role === 'investor') {
-      return auth.scopeType === 'investor' && Number(auth.scopeId) > 0
-        ? 'Main' : null;
-    }
+    if (!auth) return null;
     if (!(Number(auth.fleetId) > 0)) return null;
     return ['owner', 'manager'].includes(auth.role) ? 'Fleet' : null;
   },
@@ -59,7 +55,7 @@ export default {
       await clearStore();
       const result = this.payload(await checkUserPassword.run());
       if (result?.ok === true && !this.route(result.auth)) {
-        showAlert('Мобильный кабинет доступен владельцу парка, менеджеру и инвестору.', 'warning');
+        showAlert('Вход в автопарк доступен владельцу парка и менеджеру.', 'warning');
         return false;
       }
       if (!(await this.accept(result, result?.token))) {
