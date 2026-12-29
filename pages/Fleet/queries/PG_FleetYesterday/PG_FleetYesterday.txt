@@ -1,0 +1,2 @@
+SELECT parkpulse_auth.mobile_fleet_yesterday({{ appsmith.store.authSession?.token || '' }}::text) AS rent,
+       (statement_timestamp() AT TIME ZONE 'Europe/Chisinau')::date::text AS business_day;

@@ -59,7 +59,6 @@ export default {
         return navigateTo('Login', {}, 'SAME_WINDOW');
       }
       const data = { ...row, person: auth.fullName || auth.login || '' };
-      if (row.role !== 'owner') delete data.investors;
       if (row.dues_available === true) {
         try {
           const totals = (await PG_FleetDues.run())?.[0];
@@ -67,6 +66,16 @@ export default {
             data.due = totals.due;
             data.late = totals.late;
             data.unknown = totals.unknown_rates;
+            if (row.prior_rent != null) {
+              data.yesterday = row.prior_rent;
+            } else if (row.yesterday_available === true && current()) {
+              try {
+                const previous = (await PG_FleetYesterday.run())?.[0];
+                if (previous?.business_day === row.business_day) data.yesterday = previous.rent;
+              } catch (e) {
+                data.yesterday = null;
+              }
+            }
           }
         } catch (e) {
           // No fallback to previous sums if the plan cannot be read.
@@ -95,7 +104,7 @@ export default {
       this.role = null;
       this.summary = null;
       await clearStore();
-      await Promise.allSettled([PG_FleetDashboard.clear(), PG_FleetDues.clear()]);
+      await Promise.allSettled([PG_FleetDashboard.clear(), PG_FleetDues.clear(), PG_FleetYesterday.clear()]);
       await getCurrentSession.clear();
       await revokeSession.clear();
     } catch (e) {

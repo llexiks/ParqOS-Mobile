@@ -14,9 +14,9 @@ SELECT f.id AS fleet_id, f.role, p.name AS fleet_name,
        (i.incidents_open+i.incidents_in_progress)::integer AS incidents,
        (SELECT count(DISTINCT d.driver_id)::integer FROM parkpulse_auth.drivers_list(f.token) d
         WHERE d.fleet_id=f.id AND d.is_active) AS drivers,
-       CASE WHEN f.role='owner' THEN
-         (SELECT v.investors_total FROM parkpulse_auth.investors_dashboard(f.token) v WHERE v.fleet_id=f.id)
-       END AS investors,
+       CASE WHEN k.last_work_date=(statement_timestamp() AT TIME ZONE 'Europe/Chisinau')::date-1
+            THEN k.accrual_last_workday END AS prior_rent,
+       to_regprocedure('parkpulse_auth.mobile_fleet_yesterday(text)') IS NOT NULL AS yesterday_available,
        to_regprocedure('parkpulse_auth.mobile_fleet_dues(text)') IS NOT NULL AS dues_available
 FROM fleet f
 JOIN LATERAL parkpulse_auth.dashboard_current_fleet(f.token) p ON p.id=f.id
