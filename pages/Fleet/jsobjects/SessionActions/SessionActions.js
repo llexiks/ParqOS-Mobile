@@ -1,6 +1,8 @@
 export default {
   busy: false,
   role: null,
+  summary: null,
+  refreshing: false,
 
   payload(rows) {
     const value = rows?.[0]?.session;
@@ -14,6 +16,7 @@ export default {
 
   async open() {
     this.role = null;
+    this.summary = null;
     const token = appsmith.store.authSession?.token;
     await removeValue('auth');
     if (token) {
@@ -24,7 +27,7 @@ export default {
             appsmith.store.authSession?.token === token) {
           await storeValue('auth', result.auth, false);
           this.role = result.auth.role;
-          return true;
+          return this.refresh();
         }
         if (appsmith.store.authSession?.token !== token) return false;
         await removeValue('authSession');
@@ -33,6 +36,52 @@ export default {
       }
     }
     return navigateTo('Login', {}, 'SAME_WINDOW');
+  },
+
+  async refresh() {
+    if (this.refreshing || this.busy || !this.role) return false;
+    const token = appsmith.store.authSession?.token;
+    const auth = appsmith.store.auth;
+    if (!token || !auth || auth.role !== this.role) {
+      this.summary = null;
+      this.role = null;
+      return navigateTo('Login', {}, 'SAME_WINDOW');
+    }
+    const current = () => !this.busy && this.role === auth.role &&
+      appsmith.store.authSession?.token === token && appsmith.store.auth?.fleetId === auth.fleetId;
+    this.refreshing = true;
+    try {
+      const row = (await PG_FleetDashboard.run())?.[0];
+      if (!current()) return false;
+      if (!row || row.role !== auth.role || String(row.fleet_id) !== String(auth.fleetId)) {
+        this.summary = null;
+        this.role = null;
+        return navigateTo('Login', {}, 'SAME_WINDOW');
+      }
+      const data = { ...row, person: auth.fullName || auth.login || '' };
+      if (row.role !== 'owner') delete data.investors;
+      if (row.dues_available === true) {
+        try {
+          const totals = (await PG_FleetDues.run())?.[0];
+          if (totals?.ready === true && totals.business_day === row.business_day) {
+            data.due = totals.due;
+            data.late = totals.late;
+            data.unknown = totals.unknown_rates;
+          }
+        } catch (e) {
+          // No fallback to previous sums if the plan cannot be read.
+          data.dues_available = false;
+        }
+      }
+      if (!current()) return false;
+      this.summary = data;
+      return true;
+    } catch (e) {
+      if (current()) this.summary = { unavailable: true };
+      return false;
+    } finally {
+      this.refreshing = false;
+    }
   },
 
   async logout() {
@@ -44,7 +93,9 @@ export default {
         if (result?.ok !== true) throw new Error('SESSION_REVOKE_FAILED');
       }
       this.role = null;
+      this.summary = null;
       await clearStore();
+      await Promise.allSettled([PG_FleetDashboard.clear(), PG_FleetDues.clear()]);
       await getCurrentSession.clear();
       await revokeSession.clear();
     } catch (e) {

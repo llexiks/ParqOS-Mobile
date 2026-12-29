@@ -1,0 +1,3 @@
+SELECT ready, due, late, unknown_rates,
+       (statement_timestamp() AT TIME ZONE 'Europe/Chisinau')::date::text AS business_day
+FROM parkpulse_auth.mobile_fleet_dues({{ appsmith.store.authSession?.token || '' }}::text);
