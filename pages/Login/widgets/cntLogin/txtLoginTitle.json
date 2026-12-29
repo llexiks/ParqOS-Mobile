@@ -1,7 +1,7 @@
 {
   "animateLoading": false,
   "borderRadius": "{{appsmith.theme.borderRadius.appBorderRadius}}",
-  "bottomRow": 14,
+  "bottomRow": 19,
   "dynamicBindingPathList": [
     {
       "key": "borderRadius"
@@ -36,13 +36,13 @@
   "maxDynamicHeight": 9000,
   "minDynamicHeight": 4,
   "minWidth": 0,
-  "mobileBottomRow": 14,
+  "mobileBottomRow": 19,
   "mobileLeftColumn": 4,
   "mobileRightColumn": 60,
-  "mobileTopRow": 10,
+  "mobileTopRow": 15,
   "needsErrorInfo": false,
-  "originalBottomRow": 14,
-  "originalTopRow": 10,
+  "originalBottomRow": 19,
+  "originalTopRow": 15,
   "overflow": "NONE",
   "parentColumnSpace": 5.859375,
   "parentId": "logmcanvas",
@@ -54,7 +54,7 @@
   "text": "Вход в систему",
   "textAlign": "CENTER",
   "textColor": "#0F172A",
-  "topRow": 10,
+  "topRow": 15,
   "truncateButtonColor": "{{appsmith.theme.colors.primaryColor}}",
   "type": "TEXT_WIDGET",
   "version": 1,
