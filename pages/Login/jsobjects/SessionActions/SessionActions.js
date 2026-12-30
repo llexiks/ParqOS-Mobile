@@ -75,7 +75,7 @@ export default {
       }
       await clearStore();
       const result = this.payload(await checkUserPassword.run());
-      if (result?.code === 'MOBILE_DENIED' || (result?.ok === true && !this.route(result.auth))) {
+      if (result?.code === 'TRUST_DENIED' || (result?.ok === true && !this.route(result.auth))) {
         showAlert('Вход в автопарк доступен владельцу парка и менеджеру.', 'warning');
         return false;
       }
