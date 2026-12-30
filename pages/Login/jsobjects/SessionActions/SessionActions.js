@@ -34,6 +34,8 @@ export default {
         if (await this.accept(result, token)) return navigateTo('Fleet', {}, 'SAME_WINDOW');
         await removeValue('authSession');
       }
+      const expectedUser = appsmith.store.trustedLoginUserId;
+      if (!expectedUser) return false;
       await windowMessageListener(origin, async message => {
         if (message?.kind !== 'parqos-resume') return;
         await unlistenWindowMessage(origin);
@@ -42,6 +44,9 @@ export default {
         SessionActions.busy = true;
         try {
           const restored = SessionActions.payload(await getCurrentSession.run({token:message.token}));
+          // A cookie from a previous login must never switch the account.
+          if (String(restored?.auth?.userId || '') !== expectedUser ||
+              appsmith.store.trustedLoginUserId !== expectedUser) return;
           if (await SessionActions.accept(restored, message.token)) {
             return navigateTo('Fleet', {}, 'SAME_WINDOW');
           }
@@ -85,7 +90,8 @@ export default {
         return false;
       }
       destination = this.route(result.auth);
-      if (result.ticket) {
+      if (result.ticket && result.auth?.userId) {
+        await storeValue('trustedLoginUserId', String(result.auth.userId), true);
         await postWindowMessage({kind:'parqos-mobile',operation:'pair',ticket:result.ticket},
           'window','https://mb.parqos.pro').catch(() => false);
       }
