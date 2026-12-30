@@ -103,6 +103,8 @@ export default {
       }
       this.role = null;
       this.summary = null;
+      await postWindowMessage({kind:'parqos-mobile',operation:'forget'},
+        'window','https://mb.parqos.pro').catch(() => false);
       await clearStore();
       await Promise.allSettled([PG_FleetDashboard.clear(), PG_FleetDues.clear(), PG_FleetYesterday.clear()]);
       await getCurrentSession.clear();

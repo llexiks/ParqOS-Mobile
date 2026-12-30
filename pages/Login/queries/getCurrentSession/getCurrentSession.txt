@@ -1,1 +1,1 @@
-SELECT parkpulse_auth.validate({{ appsmith.store.authSession?.token || '' }}) AS session;
+SELECT parkpulse_auth.validate({{ this.params.token || '' }}) AS session;

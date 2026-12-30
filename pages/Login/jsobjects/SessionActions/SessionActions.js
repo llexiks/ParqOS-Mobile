@@ -22,20 +22,41 @@ export default {
   },
 
   async current() {
-    const token = appsmith.store.authSession?.token;
-    // Старое auth без токена больше не признаётся сессией.
-    await removeValue('auth');
-    if (!token) { await removeValue('authSession'); return false; }
+    if (this.busy) return false;
+    this.busy = true;
+    const origin = 'https://mb.parqos.pro';
+    let waiting = false;
     try {
-      const result = this.payload(await getCurrentSession.run());
-      if (await this.accept(result, token)) return true;
-      await removeValue('authSession');
+      await removeValue('auth');
+      const token = appsmith.store.authSession?.token;
+      if (token) {
+        const result = this.payload(await getCurrentSession.run({token}));
+        if (await this.accept(result, token)) return navigateTo('Fleet', {}, 'SAME_WINDOW');
+        await removeValue('authSession');
+      }
+      await windowMessageListener(origin, async message => {
+        if (message?.kind !== 'parqos-resume') return;
+        await unlistenWindowMessage(origin);
+        if (!/^[0-9a-f]{64}$/.test(message.token || '') ||
+            SessionActions.busy || appsmith.store.authSession?.token) return;
+        SessionActions.busy = true;
+        try {
+          const restored = SessionActions.payload(await getCurrentSession.run({token:message.token}));
+          if (await SessionActions.accept(restored, message.token)) {
+            return navigateTo('Fleet', {}, 'SAME_WINDOW');
+          }
+        } catch (e) {
+          showAlert('Не удалось проверить сессию. Повторите попытку.', 'error');
+        } finally { SessionActions.busy = false; }
+      });
+      waiting = true;
+      this.busy = false;
+      await postWindowMessage({kind:'parqos-mobile',operation:'resume'}, 'window', origin).catch(() => false);
       return false;
     } catch (e) {
-      // При отказе сети роль не восстанавливается из старого store.
       showAlert('Не удалось проверить сессию. Повторите попытку.', 'error');
       return false;
-    }
+    } finally { if (!waiting) this.busy = false; }
   },
 
   async login() {
@@ -54,7 +75,7 @@ export default {
       }
       await clearStore();
       const result = this.payload(await checkUserPassword.run());
-      if (result?.ok === true && !this.route(result.auth)) {
+      if (result?.code === 'MOBILE_DENIED' || (result?.ok === true && !this.route(result.auth))) {
         showAlert('Вход в автопарк доступен владельцу парка и менеджеру.', 'warning');
         return false;
       }
@@ -64,6 +85,10 @@ export default {
         return false;
       }
       destination = this.route(result.auth);
+      if (result.ticket) {
+        await postWindowMessage({kind:'parqos-mobile',operation:'pair',ticket:result.ticket},
+          'window','https://mb.parqos.pro').catch(() => false);
+      }
     } catch (e) {
       showAlert('Не удалось выполнить вход. Повторите попытку.', 'error');
       return false;

@@ -25,7 +25,7 @@
     "fullyQualifiedName": "SessionActions.current",
     "name": "current",
     "pageId": "Login",
-    "runBehaviour": "MANUAL",
+    "runBehaviour": "ON_PAGE_LOAD",
     "userSetOnLoad": true
   }
 }
