@@ -25,7 +25,6 @@ export default {
     if (this.busy) return false;
     this.busy = true;
     const origin = 'https://mb.parqos.pro';
-    let waiting = false;
     try {
       await removeValue('auth');
       const token = appsmith.store.authSession?.token;
@@ -36,32 +35,29 @@ export default {
       }
       const expectedUser = appsmith.store.trustedLoginUserId;
       if (!expectedUser) return false;
-      await windowMessageListener(origin, async message => {
-        if (message?.kind !== 'parqos-resume') return;
-        await unlistenWindowMessage(origin);
-        if (!/^[0-9a-f]{64}$/.test(message.token || '') ||
-            SessionActions.busy || appsmith.store.authSession?.token) return;
-        SessionActions.busy = true;
-        try {
-          const restored = SessionActions.payload(await getCurrentSession.run({token:message.token}));
-          // A cookie from a previous login must never switch the account.
-          if (String(restored?.auth?.userId || '') !== expectedUser ||
-              appsmith.store.trustedLoginUserId !== expectedUser) return;
-          if (await SessionActions.accept(restored, message.token)) {
-            return navigateTo('Fleet', {}, 'SAME_WINDOW');
-          }
-        } catch (e) {
-          showAlert('Не удалось проверить сессию. Повторите попытку.', 'error');
-        } finally { SessionActions.busy = false; }
-      });
-      waiting = true;
-      this.busy = false;
-      await postWindowMessage({kind:'parqos-mobile',operation:'resume'}, 'window', origin).catch(() => false);
-      return false;
+      const requestId = crypto.randomUUID();
+      const reply = new BroadcastChannel('parqos-resume-' + requestId);
+      try {
+        const response = new Promise(resolve => {
+          reply.onmessage = event => resolve(event.data);
+          setTimeout(() => resolve(null), 5000);
+        });
+        await postWindowMessage({kind:'parqos-mobile',operation:'resume',requestId}, 'window', origin);
+        const message = await response;
+        if (message?.kind !== 'parqos-resume' || !/^[0-9a-f]{64}$/.test(message.token || '') ||
+            appsmith.store.authSession?.token) return false;
+        const restored = this.payload(await getCurrentSession.run({token:message.token}));
+        if (String(restored?.auth?.userId || '') !== expectedUser ||
+            appsmith.store.trustedLoginUserId !== expectedUser) return false;
+        if (await this.accept(restored, message.token)) {
+          return navigateTo(this.route(restored.auth), {}, 'SAME_WINDOW');
+        }
+        return false;
+      } finally { reply.close(); }
     } catch (e) {
       showAlert('Не удалось проверить сессию. Повторите попытку.', 'error');
       return false;
-    } finally { if (!waiting) this.busy = false; }
+    } finally { this.busy = false; }
   },
 
   async login() {
@@ -93,7 +89,7 @@ export default {
       if (result.ticket && result.auth?.userId) {
         await storeValue('trustedLoginUserId', String(result.auth.userId), true);
         await postWindowMessage({kind:'parqos-mobile',operation:'pair',ticket:result.ticket},
-          'window','https://mb.parqos.pro').catch(() => false);
+          'window','https://mb.parqos.pro');
       }
     } catch (e) {
       showAlert('Не удалось выполнить вход. Повторите попытку.', 'error');
