@@ -71,7 +71,6 @@ export default {
       await Promise.allSettled([resetWidget('inpPassword', true), checkUserPassword.clear()]);
       this.busy = false;
     }
-    await storeValue('mobileLoginAt', Date.now(), true).catch(() => false);
     return navigateTo(destination, {}, 'SAME_WINDOW');
   },
 
