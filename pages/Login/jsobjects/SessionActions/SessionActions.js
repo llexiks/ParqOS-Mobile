@@ -46,10 +46,7 @@ export default {
         await removeValue('authSession');
       }
       const expectedUser = appsmith.store.trustedLoginUserId;
-      if (!expectedUser) {
-        diagnostic(token ? 'missing' : 'empty');
-        return false;
-      }
+      if (!expectedUser && String(appsmith.URL?.queryParams?.td_mobile) !== '2') return false;
       diagnostic('resume');
       const requestId = crypto.randomUUID();
       const reply = new BroadcastChannel('parqos-resume-' + requestId);
@@ -58,7 +55,7 @@ export default {
           reply.onmessage = event => resolve(event.data);
           setTimeout(() => resolve(null), 5000);
         });
-        await postWindowMessage({kind:'parqos-mobile',operation:'resume',requestId}, 'window', origin);
+        await postWindowMessage({kind:'parqos-mobile',operation:'resume',requestId,expectedUser:expectedUser || ''}, 'window', origin);
         const message = await response;
         if (message?.kind !== 'parqos-resume' || !/^[0-9a-f]{64}$/.test(message.token || '') ||
             appsmith.store.authSession?.token) {
@@ -66,12 +63,19 @@ export default {
           return false;
         }
         const restored = this.payload(await getCurrentSession.run({token:message.token}));
-        if (String(restored?.auth?.userId || '') !== expectedUser ||
+        const user = String(restored?.auth?.userId || '');
+        const bound = message.boundUser || expectedUser;
+        const matched = bound ? user === bound :
+          !!message.legacyLogin && restored?.auth?.login === message.legacyLogin;
+        if (!user || !matched || (expectedUser && expectedUser !== user) ||
             appsmith.store.trustedLoginUserId !== expectedUser) {
           diagnostic(restored?.ok === true ? 'invalid' : 'reject');
           return false;
         }
         if (await this.accept(restored, message.token)) {
+          await storeValue('trustedLoginUserId', user, true);
+          await postWindowMessage({kind:'parqos-mobile',operation:'confirm',requestId,user},
+            'window',origin);
           diagnostic('accepted');
           return navigateTo(this.route(restored.auth), {}, 'SAME_WINDOW');
         }
@@ -93,6 +97,21 @@ export default {
         showAlert('Введите логин и пароль', 'error');
         return false;
       }
+      // Invalidate the previous binding before starting a password login in the Mobile wrapper.
+      let attempt;
+      if (String(appsmith.URL?.queryParams?.td_mobile) === '2') {
+        attempt = crypto.randomUUID();
+        const reply = new BroadcastChannel('parqos-resume-' + attempt);
+        try {
+          const response = new Promise(resolve => {
+            reply.onmessage = event => resolve(event.data?.prepared === true);
+            setTimeout(() => resolve(false), 5000);
+          });
+          await postWindowMessage({kind:'parqos-mobile',operation:'prepare',requestId:attempt},
+            'window','https://mb.parqos.pro');
+          if (!(await response)) throw new Error('PAIR_NOT_PREPARED');
+        } finally { reply.close(); }
+      }
       // Перед повторным входом отзываем собственную прежнюю сессию.
       if (appsmith.store.authSession?.token) {
         const previous = this.payload(await revokeSession.run());
@@ -112,7 +131,7 @@ export default {
       destination = this.route(result.auth);
       if (result.ticket && result.auth?.userId) {
         await storeValue('trustedLoginUserId', String(result.auth.userId), true);
-        await postWindowMessage({kind:'parqos-mobile',operation:'pair',ticket:result.ticket},
+        await postWindowMessage({kind:'parqos-mobile',operation:'pair',ticket:result.ticket,attempt,user:String(result.auth.userId)},
           'window','https://mb.parqos.pro');
       }
     } catch (e) {
