@@ -25,16 +25,32 @@ export default {
     if (this.busy) return false;
     this.busy = true;
     const origin = 'https://mb.parqos.pro';
+    // Temporary diagnostics for the Mobile test wrapper. Only fixed stage names leave the iframe.
+    const diagnostic = stage => {
+      if (String(appsmith.URL?.queryParams?.td_diag) !== '1') return;
+      try {
+        postWindowMessage({kind:'parqos-mobile',operation:'diag',stage}, 'window', origin);
+      } catch (ignore) { return; }
+    };
+    diagnostic('start');
     try {
       await removeValue('auth');
       const token = appsmith.store.authSession?.token;
       if (token) {
+        diagnostic('check');
         const result = this.payload(await getCurrentSession.run({token}));
-        if (await this.accept(result, token)) return navigateTo('Fleet', {}, 'SAME_WINDOW');
+        if (await this.accept(result, token)) {
+          diagnostic('short');
+          return navigateTo('Fleet', {}, 'SAME_WINDOW');
+        }
         await removeValue('authSession');
       }
       const expectedUser = appsmith.store.trustedLoginUserId;
-      if (!expectedUser) return false;
+      if (!expectedUser) {
+        diagnostic(token ? 'missing' : 'empty');
+        return false;
+      }
+      diagnostic('resume');
       const requestId = crypto.randomUUID();
       const reply = new BroadcastChannel('parqos-resume-' + requestId);
       try {
@@ -45,16 +61,24 @@ export default {
         await postWindowMessage({kind:'parqos-mobile',operation:'resume',requestId}, 'window', origin);
         const message = await response;
         if (message?.kind !== 'parqos-resume' || !/^[0-9a-f]{64}$/.test(message.token || '') ||
-            appsmith.store.authSession?.token) return false;
+            appsmith.store.authSession?.token) {
+          diagnostic(message ? 'reject' : 'timeout');
+          return false;
+        }
         const restored = this.payload(await getCurrentSession.run({token:message.token}));
         if (String(restored?.auth?.userId || '') !== expectedUser ||
-            appsmith.store.trustedLoginUserId !== expectedUser) return false;
+            appsmith.store.trustedLoginUserId !== expectedUser) {
+          diagnostic(restored?.ok === true ? 'invalid' : 'reject');
+          return false;
+        }
         if (await this.accept(restored, message.token)) {
+          diagnostic('accepted');
           return navigateTo(this.route(restored.auth), {}, 'SAME_WINDOW');
         }
         return false;
       } finally { reply.close(); }
     } catch (e) {
+      diagnostic('error');
       showAlert('Не удалось проверить сессию. Повторите попытку.', 'error');
       return false;
     } finally { this.busy = false; }
