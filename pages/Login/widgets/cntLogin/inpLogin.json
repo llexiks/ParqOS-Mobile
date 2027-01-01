@@ -3,7 +3,7 @@
   "animateLoading": true,
   "autoFocus": false,
   "borderRadius": "8px",
-  "bottomRow": 27,
+  "bottomRow": 25,
   "boxShadow": "none",
   "defaultText": "",
   "dynamicBindingPathList": [],
@@ -36,15 +36,15 @@
   "parentColumnSpace": 5.859375,
   "parentId": "logmcanvas",
   "parentRowSpace": 10,
+  "placeholderText": "",
   "renderMode": "CANVAS",
   "resetOnSubmit": true,
   "responsiveBehavior": "fill",
   "rightColumn": 60,
   "showStepArrows": false,
-  "topRow": 20,
+  "topRow": 18,
   "type": "INPUT_WIDGET_V2",
   "version": 2,
   "widgetId": "moblogin01",
-  "widgetName": "inpLogin",
-  "placeholderText": ""
+  "widgetName": "inpLogin"
 }

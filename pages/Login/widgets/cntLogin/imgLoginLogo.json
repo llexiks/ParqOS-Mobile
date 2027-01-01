@@ -1,6 +1,6 @@
 {
   "animateLoading": false,
-  "bottomRow": 10,
+  "bottomRow": 11,
   "defaultImage": "",
   "dynamicBindingPathList": [],
   "enableDownload": false,
@@ -26,7 +26,7 @@
   "renderMode": "CANVAS",
   "responsiveBehavior": "fill",
   "rightColumn": 52,
-  "topRow": 3,
+  "topRow": 4,
   "type": "IMAGE_WIDGET",
   "version": 1,
   "widgetId": "moblogo001",
